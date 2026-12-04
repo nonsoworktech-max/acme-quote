@@ -13,3 +13,7 @@ test('rejects a negative price', ()=>{
 test('rejects a zero quantity', ()=>{
     assert.throws(()=> quote(10, 0), RangeError)
 });
+
+test('gives 10% off for 10 or more', ()=>{
+    assert.equal(quote(10,10), 90)
+})
