@@ -3,7 +3,7 @@ name: Pipeline
 on:
   pull_request:
   push:
-    branches:[main]
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,41 +16,40 @@ jobs:
       matrix:
         node-version: [22, 24, 26]
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: ${{matrix.node-version}}
-        cache: npm
-    - run: npm ci
-    - run: npm run lint
-    - run: npm test
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
 
-build:
-  needs: test
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 24
-        cache: npm
-    - run: npm ci
-    - run: npm run build
-    - uses: actions/upload-pages-artifact@v5
-      with:
-        path: dist
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
 
-deploy:
-  if: github.event_name == 'push'
-  needs: build
-  runs-on: ubuntu-latest
-  permissions:
-    pages: write
-    id-token: write
-  environment: 
-    name: github-pages
-    url: ${{steps.deployment.outputs.page_url}}
-  steps:
-    - id: deployment
-      uses: actions/deploy-pages@v5
-
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
